@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from tests.conftest import single_agent_episode_runner
@@ -34,3 +35,15 @@ def test_obs_in_space_with_vehicle_multiplier(ev_charging_config):
     while not done:
         assert env.observation_space.contains(obs)
         obs, _, done, _ = env.step(env.action_space.high)
+
+
+def test_real_power_is_average_kw_over_step(ev_charging_config):
+    env = EVChargingEnv(**{**ev_charging_config, "vehicle_multiplier": 1})
+    env.reset()
+    step_h = env.minutes_per_step / 60.
+    for _ in range(50):
+        before = env.df["energy_required_kwh"].sum()
+        env.step(env.action_space.high)
+        delivered_kwh = before - env.df["energy_required_kwh"].sum()
+        assert np.isclose(env.real_power, delivered_kwh / step_h)
+        assert env.real_power <= env.state["num_active_vehicles"] * env.max_charge_rate_kw + 1e-9

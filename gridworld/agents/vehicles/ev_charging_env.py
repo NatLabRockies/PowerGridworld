@@ -225,7 +225,7 @@ class EVChargingEnv(ComponentEnv):
             # Apply action and update the vehicle data.
             charge_energy_kwh = min(action_kwh, energy_required_kwh)
             self.df.at[i, "energy_required_kwh"] -= charge_energy_kwh
-            real_power_consumed += charge_energy_kwh
+            real_power_consumed += charge_energy_kwh / (self.minutes_per_step / 60.)
 
             # print(action_kwh, energy_required_kwh, real_power_consumed)
 
